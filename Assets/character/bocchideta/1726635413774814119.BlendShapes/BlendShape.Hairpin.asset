@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37562b39ff933b245ac2f35d87edbcd6, type: 3}
+  m_Name: BlendShape.Hairpin
+  m_EditorClassIdentifier: 
+  m_prefab: {fileID: 0}
+  BlendShapeName: Hairpin
+  Preset: 0
+  Values: []
+  MaterialValues:
+  - MaterialName: Band
+    ValueName: _Color
+    TargetValue: {x: 0, y: 0, z: 0, w: 0}
+    BaseValue: {x: 0.52711535, y: 0.49693298, z: 0.5149178, w: 1}
+  - MaterialName: Blue Cube 1
+    ValueName: _Color
+    TargetValue: {x: 0, y: 0, z: 0, w: 0}
+    BaseValue: {x: 0.21052846, y: 0.53652984, z: 0.7830188, w: 0.54509807}
+  - MaterialName: Blue Cube
+    ValueName: _Color
+    TargetValue: {x: 0, y: 0, z: 0, w: 0}
+    BaseValue: {x: 0.34433946, y: 0.83906347, z: 1, w: 1}
+  - MaterialName: Yellow Cube 1
+    ValueName: _Color
+    TargetValue: {x: 0, y: 0, z: 0, w: 0}
+    BaseValue: {x: 0.8207547, y: 0.6789792, z: 0.15098774, w: 0.39607844}
+  - MaterialName: Yellow Cube
+    ValueName: _Color
+    TargetValue: {x: 0, y: 0, z: 0, w: 0}
+    BaseValue: {x: 1, y: 0.8173106, z: 0.13679239, w: 1}
+  IsBinary: 0

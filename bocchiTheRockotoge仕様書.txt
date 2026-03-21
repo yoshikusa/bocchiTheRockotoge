@@ -1,0 +1,179 @@
+リズムゲーム 仕様書
+1. 基本情報
+ゲームタイトル: 未設定
+ジャンル: リズムアクションゲーム
+プラットフォーム: Unity製（PC向け想定）
+
+2. ゲームシステム
+2.1 コアゲームプレイ
+ノートシステム:
+4レーン方式（0-3の4レーン）
+ノートは画面奥から手前に流れてくる
+ジャッジラインでタイミングよく入力
+
+2.2 入力システム
+各レーンに対応したキー入力を想定
+正確なタイミングでの入力が求められる
+キーバインド: D, F, J, K (LaneLight.csより推測)
+
+3. 技術仕様
+3.1 ノートデータ
+形式: JSON
+プロパティ:
+time: ノートの出現時間（秒）
+midi: MIDIノート番号（0-127）
+BPM: 117に正規化
+
+3.2 レーンマッピング
+MIDIノート番号	レーン番号	X座標
+0-50	0	3.53
+51-60	1	2.43
+61-70	2	1.34
+71-127	3	0.25
+
+3.3 オブジェクト配置
+ノートの初期位置: Z軸方向に配置
+Y座標: 0.13（固定）
+回転: X=90°, Y=90°, Z=180°
+
+4. 現在の実装状況
+4.1 実装済み機能
+ JSONからのノートデータ読み込み
+  - 現在の読み込みファイル: `guitartokodoku.json` (NotesManager.cs)
+ MIDIノート番号からレーンへのマッピング
+ ノートの自動生成と配置
+ ノートの移動処理
+ サウンド再生 (MusicManager.cs)
+  - インスペクタでのAudioClip設定に対応
+  - デフォルト曲: `guitartokodoku`
+  - スペースキーで再生開始
+ ギターのアタッチメント (GuitarLinker.cs)
+  - キャラクターの胸ボーンにギターを追従させる
+ レーンライトエフェクト (LaneLight.cs)
+  - LightSequencerによる自動発光（譜面データ同期）
+  - 手動入力による発光は無効化
+ スポットライト演出 (LightSequencer.cs / SpotlightControl.cs)
+  - レーンごとに対応したスポットライトが発光（Lane 0->Left, 1&2->Center, 3->Right）
+ 装飾用ライト (DecorationLightVolumeTrigger.cs / DecorationLightVolumeTriggerWithUI.cs)
+  - 音楽のボリュームが閾値を超えた瞬間に点灯（ノートベースではなくボリュームベース）
+  - WithUI版は画面左上に BPM / 閾値 / 現在音量 / バー表示のデバッグ用 OnGUI を表示
+ 入力判定 (judge.cs)
+  - D/F/J/K キーでレーン0～3を判定。Perfect / Great / Bad / Miss の位置ベース判定
+
+4.2 未実装/確認中の機能
+ スコア・コンボのUI表示（GManager でカウントは保持済み）
+ 譜面と楽曲の同期ズレ解消 (解消済み: 音源・譜面共にguitartokodokuを使用)
+
+5. 今後の拡張案
+難易度システム
+ノートの速度調整
+判定の厳しさの調整
+スキンカスタマイズ
+ノートの見た目変更
+レーンのカスタマイズ
+リプレイ機能
+プレイ動画の記録・再生
+マルチプレイ対応
+オンライン対戦
+スコアランキング
+
+6. 注意点・既知の課題
+現在の実装では、ノートの見た目が単純なキューブ
+パフォーマンス最適化の余地あり
+
+7. ファイル構成
+Assets/script/NotesManager.cs: ノート管理のメインスクリプト
+Assets/script/MusicManager.cs: 楽曲再生管理。スペースキーで再生。
+Assets/script/GuitarLinker.cs: ギターをキャラクターに追従させるスクリプト。
+Assets/script/LaneLight.cs: レーンのライト演出。LightSequencerから制御される。
+Assets/script/LightSequencer.cs: 譜面データに基づくライト制御（LaneLight, スポットライトLeft/Center/Right）。装飾ライトは含まない。
+Assets/script/SpotlightControl.cs: ライトの発光・点滅制御（Flash メソッド）。
+Assets/script/DecorationLightVolumeTrigger.cs: 音楽ボリュームが閾値を超えた瞬間に装飾ライトを点灯。
+Assets/script/DecorationLightVolumeTriggerWithUI.cs: 上記のUI表示付き版（BPM/閾値/現在音量/バーを OnGUI で表示）。
+Assets/script/judge.cs: 判定システム。D/F/J/K で Perfect/Great/Bad/Miss。
+Assets/script/Notes.cs: ノートの基本クラス
+Assets/Resources/guitartokodoku.json: ノートデータ
+
+8. キャラクターモデル仕様
+8.1 プレハブ: 1726635413774814119.prefab
+ 髪の物理演算設定 (VRMSpringBone):
+  対象コンポーネント: Commentが"Hair"のもの
+  Gravity Power: 1.0 (以前は0.1)
+  Stiffness Force: 0.05 (以前は0.1)
+ コライダー設定 (VRMSpringBoneColliderGroup):
+  Neck (J_Bip_C_Neck): 半径 0.05 (以前は0.10)
+  Spine (J_Bip_C_Spine): 半径 0.05 (以前は0.114)
+ 物理コンポーネント:
+  PhysBone, DynamicBoneは不使用。VRMSpringBoneのみ。
+
+9. 変更履歴
+ 2025/12/07:
+  - キャラクターの髪が立つ不具合を修正。
+  - VRMSpringBoneのGravity Powerを1.0に増加、Stiffness Forceを0.05に減少。
+  - NeckおよびSpineのコライダー半径を0.05に縮小。
+  - 楽曲再生仕様の変更 (MusicManager.cs): インスペクタ優先、デフォルトを`guitartokodoku`に変更。
+  - ギター追従機能の実装 (GuitarLinker.cs): `gitterv5`を`J_Bip_C_UpperChest`にアタッチ。
+ 2026/01/02:
+  - 仕様書の現状反映を実施。
+  - LaneLight.csの仕様追記。
+  - NotesManagerの参照ファイル修正 (auto2 -> auto3)。
+
+
+### 1. 音声解析 (BPMjson.cs)
+*   **オフライン解析**: 再生前に全データを解析し、高精度なBPMとビートタイミングを検出。
+*   **スペクトル解析**: FFTを用いて周波数成分を解析し、MIDIノート番号に変換。
+*   **レーン振り分け**: ノートの高さ（MIDI番号）に応じて4つのレーン（0:黄, 1:緑, 2:橙, 3:赤）に自動振り分け。
+
+### 2. データ書き出し
+*   **JSON出力**: 解析結果を `guitartokodoku.json` として出力。
+*   **データ構造**:
+    *   `beats`: ビートのタイミングと強さ（Value 0.0~1.0）。
+    *   `notes`: ノートのタイミングとMIDI番号。
+    *   `lanes`: 4レーンごとのイベントタイミング。
+*   **WAV出力**: 解析用音声データの書き出しサポート（WavExporter.cs）。
+
+### 3. 可視化・デバッグ
+*   **リアルタイムログ**: 解析されたビートやノーツを画面上にログとして流れるように表示。
+*   **フラッシュエフェクト**: ビート検出に合わせて画面がフラッシュ（強弱あり）。
+*   **波形表示**: 簡易的な波形と再生プログレスバーを表示。
+*   **Inspector設定**:
+    *   `Beat Thinning`: ビートの間引き（1〜8分音符相当）。
+    *   `Beat Threshold`: ビートの強さによるフィルタリング閾値（0.0〜1.0）。
+
+---
+
+## 変更履歴
+
+### 2026/01/12
+*   **BPMjsonコード改修**
+    *   `BeatData` クラスを導入し、ビート情報を `{ time, value }` の構造化データに変更。
+    *   JSON保存処理を `SaveToJson` メソッドとして独立化。
+    *   デフォルト出力ファイル名を `guitartokodoku.json` に変更。
+*   **機能追加: ダイナミックビートフィルタリング**
+    *   Inspectorに `Beat Threshold` (0.0 ~ 1.0) を追加。
+    *   解析したSpectral Flux（音の強さ）を `value` として保持するように変更。
+    *   Threshold未満の弱いビートをJSON出力から除外する機能を実装。
+*   **可視化機能の拡張と整理**
+    *   3Dレーンライト（Sphere）の試験実装を行ったが、仕様見直しにより削除（UIログとフラッシュのみに一本化）。
+    *   ビートの強さに応じてフラッシュの明度が変化するように対応。
+
+### 2026/02/08
+*   **ライト演出の自動化と同期 (LightSequencer.cs)**
+    *   `LightSequencer` クラスを新規作成。`NotesManager`のノートデータに基づき、レーンライトとスポットライトを自動制御する機能を実装。
+    *   手動キー入力による `LaneLight` の発光処理を無効化し、自動制御に統一。
+    *   レーンごとのスポットライト振り分け処理を実装 (Lane 0->Left, Lane 1&2->Center, Lane 3->Right)。
+*   **譜面データの変更**
+    *   読み込み対象を `fuyubiyori_auto3.json` から `guitartokodoku.json` に変更し、楽曲と譜面の不一致を解消。
+
+### 2026/02/08 (2回目)
+*   **装飾用ライト (Decoration Lights) の実装**
+    *   `LightSequencer` にデコレーションライト用のリストを追加。
+    *   レーンに関係なく、全てのノート判定時に点灯するグローバル演出として実装。
+
+### 2026/02/XX（装飾ライト仕様変更）
+*   **装飾用ライトの点灯条件をボリュームベースに変更**
+    *   `DecorationLightVolumeTrigger.cs` を新規作成。音楽のボリューム（RMS）が閾値を超えた瞬間に装飾ライトを点灯。
+    *   `LightSequencer` から装飾ライト制御を削除。装飾ライトはノートではなく音量で制御するように変更。
+    *   点灯条件: `above && cooldownOk`（閾値超過かつ前回点灯から一定時間経過）。
+*   **デバッグ用UI付き版の追加**
+    *   `DecorationLightVolumeTriggerWithUI.cs` を新規作成。BPM、閾値、現在音量、ボリュームバーを OnGUI で画面左上に表示。
